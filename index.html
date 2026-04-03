@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f172a">
+<title>🇨🇭 Swiss Trip 2026</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🇨🇭</text></svg>">
+<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiU3dpc3MgVHJpcCAyMDI2Iiwic2hvcnRfbmFtZSI6IlN3aXNzIFRyaXAiLCJzdGFydF91cmwiOiIuIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiI2Y4ZmFmYyIsInRoZW1lX2NvbG9yIjoiIzBmMTcyYSJ9">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #f8fafc; color: #0f172a;
+    max-width: 480px; margin: 0 auto;
+    min-height: 100vh; min-height: 100dvh;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+  ::-webkit-scrollbar { display: none; }
+  input, select, button { font-family: inherit; }
+  input:focus, select:focus { border-color: #94a3b8 !important; outline: none; }
+
+  @keyframes pop { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: translateY(0) } }
+  @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes slideUp { from { transform: translateY(100%) } to { transform: translateY(0) } }
+
+  .header {
+    background: #0f172a; padding: 24px 20px 16px;
+    position: sticky; top: 0; z-index: 100;
+    border-radius: 0 0 24px 24px;
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .header-sub { font-size: 10px; font-weight: 700; letter-spacing: 2.5px; color: #94a3b8; text-transform: uppercase; margin-bottom: 4px; }
+  .header-title-row { display: flex; align-items: baseline; gap: 8px; }
+  .header-emoji { font-size: 30px; line-height: 1; }
+  .header-title { font-size: 22px; font-weight: 800; color: #f1f5f9; letter-spacing: -0.5px; }
+  .header-meta { font-size: 12px; color: #64748b; font-weight: 600; }
+  .header-date-box {
+    background: #1e293b; border-radius: 14px; padding: 8px 14px; text-align: center;
+  }
+  .header-date-num {
+    font-size: 22px; font-weight: 800; color: #f1f5f9;
+    font-family: 'IBM Plex Mono', monospace; line-height: 1;
+  }
+  .header-date-month { font-size: 10px; color: #64748b; font-weight: 600; margin-top: 2px; }
+
+  .tabs {
+    display: flex; gap: 5px; margin-top: 14px; overflow-x: auto;
+    padding-bottom: 2px; scroll-snap-type: x mandatory;
+  }
+  .tab {
+    flex-shrink: 0; border: none; cursor: pointer; scroll-snap-align: start;
+    padding: 7px 12px; border-radius: 12px; font-size: 11px; font-weight: 600;
+    transition: all 0.2s; font-family: inherit;
+    display: flex; align-items: center; gap: 5px;
+    background: #1e293b; color: #94a3b8;
+  }
+  .tab.active { background: #f1f5f9; color: #0f172a; font-weight: 800; }
+  .tab-emoji { font-size: 14px; }
+  .tab-count {
+    font-size: 9px; border-radius: 99px; padding: 1px 5px; font-weight: 700;
+    background: #334155; color: #94a3b8;
+  }
+  .tab.active .tab-count { background: #0f172a; color: #f1f5f9; }
+
+  .filters { display: flex; gap: 5px; padding: 14px 16px 8px; overflow-x: auto; }
+  .filter-btn {
+    flex-shrink: 0; padding: 5px 12px; border-radius: 99px; font-size: 11px;
+    font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.2s;
+    border: 1.5px solid #e2e8f0; background: #fff; color: #94a3b8;
+  }
+  .filter-btn.active-all { border-color: #0f172a; background: #0f172a; color: #fff; }
+
+  .events { padding: 8px 16px 120px; }
+
+  .card {
+    background: #fff; border-radius: 16px; padding: 14px 16px; margin-bottom: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04); cursor: pointer;
+    transition: all 0.25s cubic-bezier(.4,0,.2,1);
+    border: 1.5px solid transparent;
+  }
+  .card.open { box-shadow: 0 8px 30px rgba(0,0,0,0.08); }
+  .card-inner { display: flex; gap: 12px; align-items: flex-start; }
+  .card-time {
+    display: flex; flex-direction: column; align-items: center;
+    min-width: 44px; padding-top: 1px;
+  }
+  .card-start {
+    font-size: 13px; font-weight: 700; color: #1e293b;
+    font-family: 'IBM Plex Mono', monospace; letter-spacing: -0.5px;
+  }
+  .card-line { width: 1px; height: 10px; background: #e2e8f0; margin: 3px 0; }
+  .card-end {
+    font-size: 11px; color: #94a3b8;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .card-body { flex: 1; min-width: 0; }
+  .card-title-row { display: flex; align-items: center; gap: 6px; }
+  .card-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+  .card-title { font-size: 14.5px; font-weight: 600; color: #0f172a; line-height: 1.3; }
+  .card-where { font-size: 12px; color: #64748b; margin-top: 3px; margin-left: 14px; }
+  .card-hint {
+    font-size: 11.5px; color: #94a3b8; margin-top: 3px; margin-left: 14px;
+    font-style: italic; line-height: 1.4;
+  }
+  .card-tags { display: flex; gap: 6px; margin-top: 6px; margin-left: 14px; align-items: center; }
+  .card-cat {
+    font-size: 10px; font-weight: 600; padding: 2px 8px;
+    border-radius: 99px; letter-spacing: 0.3px;
+  }
+  .card-dur {
+    font-size: 10px; color: #cbd5e1;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .card-actions {
+    display: flex; gap: 8px; margin-top: 14px; padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+  }
+  .btn-edit, .btn-del {
+    flex: 1; padding: 9px 0; border-radius: 12px; font-size: 12px;
+    font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+  .btn-edit { border: 1.5px solid #e2e8f0; background: #f8fafc; color: #475569; }
+  .btn-del { border: 1.5px solid #fecaca; background: #fef2f2; color: #dc2626; }
+
+  .empty { text-align: center; padding: 48px 20px; color: #cbd5e1; }
+  .empty-icon { font-size: 36px; }
+  .empty-text { margin-top: 8px; font-size: 13px; font-weight: 600; }
+
+  .summary { display: flex; gap: 6px; margin-top: 12px; justify-content: center; flex-wrap: wrap; }
+  .summary-tag {
+    font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 99px;
+  }
+
+  .reset-btn {
+    background: none; border: none; font-size: 11px; color: #cbd5e1;
+    cursor: pointer; font-family: inherit; font-weight: 600;
+    margin-top: 24px;
+  }
+
+  .fab {
+    position: fixed; bottom: 28px; right: max(20px, calc(50% - 220px));
+    width: 52px; height: 52px; border-radius: 16px; border: none;
+    background: #0f172a; color: #f1f5f9; font-size: 26px; font-weight: 300;
+    cursor: pointer; box-shadow: 0 4px 24px rgba(15,23,42,0.3);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 50; transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .fab:hover { transform: scale(1.08); box-shadow: 0 6px 32px rgba(15,23,42,0.4); }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.3);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    z-index: 1000; display: flex; align-items: flex-end; justify-content: center;
+    animation: fadeIn 0.15s ease;
+  }
+  .modal {
+    background: #fff; border-radius: 24px 24px 0 0; padding: 20px 20px 34px;
+    width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
+    animation: slideUp 0.3s cubic-bezier(.4,0,.2,1);
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .modal-title { font-size: 17px; font-weight: 700; color: #0f172a; }
+  .modal-close {
+    background: #f1f5f9; border: none; border-radius: 99px; width: 32px; height: 32px;
+    font-size: 15px; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; color: #64748b;
+  }
+  .modal-form { display: flex; flex-direction: column; gap: 12px; }
+  .modal-label {
+    font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 5px;
+    display: block; letter-spacing: 0.8px; text-transform: uppercase;
+  }
+  .modal-input {
+    width: 100%; padding: 10px 12px; border: 1.5px solid #e2e8f0; border-radius: 12px;
+    font-size: 14px; background: #f8fafc; color: #1e293b; transition: border 0.2s;
+  }
+  .modal-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .modal-submit {
+    width: 100%; padding: 14px; border: none; border-radius: 14px;
+    background: #0f172a; color: #fff; font-size: 14px; font-weight: 700;
+    cursor: pointer; margin-top: 2px; letter-spacing: 0.2px;
+  }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+const EVENTS = [
+  {id:"1a",date:"2026-04-04",start:"08:00",end:"10:15",title:"Breakfast Bags Prep",where:"",hint:"Pasta Salat, Meal Prep",cat:"food"},
+  {id:"1b",date:"2026-04-04",start:"10:15",end:"10:50",title:"Set up & Soft Drinks",where:"SHSG Haus",hint:"Präsentation vorbereiten",cat:"other"},
+  {id:"1c",date:"2026-04-04",start:"11:00",end:"11:00",title:"Treffpunkt",where:"HSG Haupteingang",hint:"Gemeinsam zum Raum laufen",cat:"meet"},
+  {id:"1d",date:"2026-04-04",start:"11:00",end:"12:00",title:"Info-Session & Buddy Matching",where:"SHSG Haus",hint:"Orientierung, Durchmischung, Präsentation, Bingo",cat:"activity"},
+  {id:"1e",date:"2026-04-04",start:"12:00",end:"12:30",title:"Essen an HSG",where:"Individuell",hint:"Menu 6.5.-, GF/LF Option",cat:"food"},
+  {id:"1f",date:"2026-04-04",start:"12:30",end:"15:15",title:"Gepäck deponieren & Chillen",where:"Bei Buddies",hint:"Duschen, sich einfinden",cat:"other"},
+  {id:"1g",date:"2026-04-04",start:"15:15",end:"15:30",title:"Treffpunkt",where:"Marktplatz St. Gallen",hint:"",cat:"meet"},
+  {id:"1h",date:"2026-04-04",start:"15:30",end:"17:00",title:"Stiftsbezirk Tour",where:"Stiftsbezirk",hint:"FIX! Müssen 15:30 dort sein",cat:"activity"},
+  {id:"1i",date:"2026-04-04",start:"17:00",end:"18:00",title:"Altstadt & Drei Weieren",where:"Altstadt / Drei Weieren",hint:"Natur, Spaziergang — bei Regen: Milas Haus",cat:"activity"},
+  {id:"1j",date:"2026-04-04",start:"18:00",end:"23:59",title:"Grillabend",where:"Grillstelle St. Gallen",hint:"Get-to-know-each-other, Beerpong — danach optionaler Ausgang",cat:"food"},
+  {id:"2a",date:"2026-04-05",start:"09:15",end:"09:29",title:"Treffpunkt",where:"Bahnhof St. Gallen",hint:"Durchzählen!",cat:"meet"},
+  {id:"2b",date:"2026-04-05",start:"09:29",end:"10:30",title:"🚆 SG → Zürich HB",where:"Zug",hint:"Alt: 08:58 ab Bachstrasse",cat:"travel"},
+  {id:"2c",date:"2026-04-05",start:"10:30",end:"12:30",title:"Stadtführung Zürich",where:"ETH / Uni / Bellevue",hint:"HB → Bahnhofstr → Bürkliplatz → Münsterhof → Grossmünster → Niederdorf → Lindenhof",cat:"activity"},
+  {id:"2d",date:"2026-04-05",start:"12:30",end:"15:45",title:"Mittagessen & Freizeit",where:"Holy Cow / individuell",hint:"",cat:"food"},
+  {id:"2e",date:"2026-04-05",start:"15:45",end:"16:07",title:"Treffpunkt",where:"Uhr/Engel HB Zürich",hint:"Besammlung vor Schoggi Museum",cat:"meet"},
+  {id:"2f",date:"2026-04-05",start:"16:07",end:"16:30",title:"🚆 HB → Kilchberg",where:"Gleis 31",hint:"",cat:"travel"},
+  {id:"2g",date:"2026-04-05",start:"16:30",end:"18:00",title:"Lindt Museum",where:"Kilchberg",hint:"FIX! Eintritt gebucht",cat:"activity"},
+  {id:"2h",date:"2026-04-05",start:"18:00",end:"18:25",title:"Treffpunkt",where:"Ausgang Lindt Museum",hint:"15min zum Bahnhof laufen",cat:"meet"},
+  {id:"2i",date:"2026-04-05",start:"18:25",end:"19:15",title:"🚆 Kilchberg → Uetliberg",where:"Zug",hint:"NUR bei schönem Wetter!",cat:"travel"},
+  {id:"2j",date:"2026-04-05",start:"19:30",end:"20:45",title:"Uetliberg Aussicht",where:"Uetliberg",hint:"Sonnenuntergang & Musik",cat:"activity"},
+  {id:"2k",date:"2026-04-05",start:"20:45",end:"21:05",title:"Treffpunkt",where:"Vor Restaurant Uetliberg",hint:"Zusammen runterlaufen",cat:"meet"},
+  {id:"2l",date:"2026-04-05",start:"21:05",end:"22:52",title:"🚆 Uetliberg → SG",where:"Zug",hint:"Alt: 21:14 nach Storchenstr.",cat:"travel"},
+  {id:"3a",date:"2026-04-06",start:"08:40",end:"08:52",title:"Treffpunkt",where:"Bahnhof St. Gallen",hint:"Alt: 08:18 ab Bachstrasse",cat:"meet"},
+  {id:"3b",date:"2026-04-06",start:"08:52",end:"09:45",title:"🚆 SG → Wasserauen",where:"Zug",hint:"",cat:"travel"},
+  {id:"3c",date:"2026-04-06",start:"09:45",end:"10:00",title:"Ankunft Wasserauen",where:"Wasserauen",hint:"WC-Pause, 2 Gruppen bilden",cat:"other"},
+  {id:"3d",date:"2026-04-06",start:"10:00",end:"11:30",title:"Wanderung Aufstieg",where:"Wasserauen → Seealpsee",hint:"2.5h, 7.34km, 377hm — Warme Kleidung!",cat:"activity"},
+  {id:"3e",date:"2026-04-06",start:"11:30",end:"12:30",title:"Freizeit & Essen",where:"Am Seealpsee",hint:"Picknick/Sandwich",cat:"food"},
+  {id:"3f",date:"2026-04-06",start:"12:30",end:"14:18",title:"Abstieg & Treffpunkt",where:"Picknickplatz → Wasserauen",hint:"Langsame Gruppe früher los",cat:"activity"},
+  {id:"3g",date:"2026-04-06",start:"14:18",end:"15:15",title:"🚆 Wasserauen → SG",where:"Zug",hint:"Alt: 15:29 Bus zu Storchenstr.",cat:"travel"},
+  {id:"3h",date:"2026-04-06",start:"15:15",end:"18:00",title:"Freizeit / Packen",where:"St. Gallen",hint:"",cat:"other"},
+  {id:"3i",date:"2026-04-06",start:"18:00",end:"19:00",title:"Running Dinner — Risotto",where:"Vorspeise",hint:"18:00 Risotto starten",cat:"food"},
+  {id:"3j",date:"2026-04-06",start:"19:00",end:"20:30",title:"Running Dinner — Hauptgang",where:"WG zu WG",hint:"",cat:"food"},
+  {id:"3k",date:"2026-04-06",start:"20:30",end:"21:30",title:"Running Dinner — Dessert",where:"Bei Mila",hint:"Kleine Tasche für Luzern mitnehmen!",cat:"food"},
+  {id:"4a",date:"2026-04-07",start:"06:45",end:"07:05",title:"Treffpunkt",where:"Bahnhof SG",hint:"Kleiner Rucksack für 2 Nächte!",cat:"meet"},
+  {id:"4b",date:"2026-04-07",start:"07:05",end:"09:34",title:"🚆 SG → Luzern",where:"Zug",hint:"Alt: 06:28 ab Bachstrasse",cat:"travel"},
+  {id:"4c",date:"2026-04-07",start:"09:34",end:"10:50",title:"Ankunft & Pause",where:"Luzern Bahnhof",hint:"WC, Kaffee, Sammelpunkt",cat:"other"},
+  {id:"4d",date:"2026-04-07",start:"10:50",end:"11:03",title:"Treffpunkt",where:"Vor Zahnradbahn",hint:"",cat:"meet"},
+  {id:"4e",date:"2026-04-07",start:"11:03",end:"12:55",title:"🚞 Rigi Hin & Zurück",where:"Zahnradbahn & Boot",hint:"Rigi Kulm → Vitznau → Boot → Luzern",cat:"travel"},
+  {id:"4f",date:"2026-04-07",start:"13:00",end:"15:00",title:"Luzern Highlights",where:"Altstadt",hint:"Kapellbrücke, Löwendenkmal, KKL",cat:"activity"},
+  {id:"4g",date:"2026-04-07",start:"15:00",end:"16:45",title:"Freizeit",where:"Luzern",hint:"Shoppen, Lido, Ufschötti bei Sonne",cat:"other"},
+  {id:"4h",date:"2026-04-07",start:"16:45",end:"17:00",title:"Treffpunkt",where:"Luzern Bahnhof",hint:"",cat:"meet"},
+  {id:"4i",date:"2026-04-07",start:"17:00",end:"19:00",title:"🚆 Luzern → Neuenegg",where:"Zug, Gl. 8",hint:"",cat:"travel"},
+  {id:"4j",date:"2026-04-07",start:"19:00",end:"23:59",title:"Pfadiheim — Kochen & Party!",where:"Pfadiheim Neuenegg",hint:"Älplermagronen, Drinks, Spiele",cat:"food"},
+  {id:"5a",date:"2026-04-08",start:"09:00",end:"11:30",title:"Ausschlafen & Frühstück",where:"Pfadiheim",hint:"Auskatern 😴",cat:"other"},
+  {id:"5b",date:"2026-04-08",start:"11:30",end:"15:00",title:"Brunch",where:"Pfadiheim",hint:"Rösti, Eier etc.",cat:"food"},
+  {id:"5c",date:"2026-04-08",start:"15:00",end:"16:00",title:"Freizeit",where:"Wiese / Fluss",hint:"Chillen, Fussball bei Sonne",cat:"other"},
+  {id:"5d",date:"2026-04-08",start:"16:00",end:"20:00",title:"Boardgames & RI Oscars",where:"Pfadiheim",hint:"",cat:"activity"},
+  {id:"5e",date:"2026-04-08",start:"20:00",end:"23:59",title:"Abendessen & Chill",where:"Pfadiheim",hint:"Reste & Chili sin carne",cat:"food"},
+  {id:"6a",date:"2026-04-09",start:"09:00",end:"10:20",title:"Auschecken Pfadiheim",where:"Pfadiheim Neuenegg",hint:"Putzen & Aufräumen — alle zusammen!",cat:"other"},
+  {id:"6b",date:"2026-04-09",start:"10:20",end:"10:45",title:"Treffpunkt",where:"Vor Pfadiheim",hint:"Alles gepackt & eingeladen",cat:"meet"},
+  {id:"6c",date:"2026-04-09",start:"10:45",end:"11:10",title:"🚆 Neuenegg → Bern",where:"Zug",hint:"",cat:"travel"},
+  {id:"6d",date:"2026-04-09",start:"11:10",end:"11:15",title:"Ankommen Bern",where:"Bern HB",hint:"WC, Kaffee",cat:"other"},
+  {id:"6e",date:"2026-04-09",start:"11:15",end:"14:00",title:"Bern Altstadt & Freizeit",where:"Kleine Schanze → Zytglogge → Bärenpark → Rosengarten",hint:"Locker, zu Fuss — Lunch individuell",cat:"activity"},
+  {id:"6f",date:"2026-04-09",start:"14:15",end:"14:36",title:"Treffpunkt",where:"Bern HB",hint:"",cat:"meet"},
+  {id:"6g",date:"2026-04-09",start:"14:36",end:"15:12",title:"🚆 Bern → Trubschachen",where:"Gl. 2",hint:"",cat:"travel"},
+  {id:"6h",date:"2026-04-09",start:"15:15",end:"17:00",title:"Kambly Visit",where:"Kambly Trubschachen",hint:"Tour ca. 1h30",cat:"activity"},
+  {id:"6i",date:"2026-04-09",start:"17:00",end:"17:14",title:"Treffpunkt",where:"Ausgang Kambly",hint:"",cat:"meet"},
+  {id:"6j",date:"2026-04-09",start:"17:14",end:"20:02",title:"🚆 Trubschachen → SG",where:"Zug",hint:"Alt: 20:09 nach Storchenstr.",cat:"travel"},
+  {id:"6k",date:"2026-04-09",start:"20:02",end:"23:59",title:"Freier Abend",where:"Bei Buddies",hint:"Family Pizza, kein Pflichtprogramm",cat:"other"},
+  {id:"7a",date:"2026-04-10",start:"09:00",end:"10:00",title:"Frühstück",where:"St. Gallen",hint:"",cat:"food"},
+  {id:"7b",date:"2026-04-10",start:"10:00",end:"11:00",title:"Präsentation",where:"HSG Raum 01-208",hint:"Dr. Omid Alizadeh Afrouzi & Annalise Gulyas",cat:"activity"},
+  {id:"7c",date:"2026-04-10",start:"11:00",end:"12:00",title:"Campus Tour",where:"HSG",hint:"",cat:"activity"},
+  {id:"7d",date:"2026-04-10",start:"12:00",end:"12:50",title:"Mittagessen",where:"Mensa HSG",hint:"",cat:"food"},
+  {id:"7e",date:"2026-04-10",start:"13:00",end:"14:00",title:"Gastvortrag Christoph Frei",where:"HSG 01-U127",hint:"",cat:"activity"},
+  {id:"7f",date:"2026-04-10",start:"14:00",end:"15:00",title:"Vortrag Dietmar Grichnik",where:"HSG 01-U127",hint:"",cat:"activity"},
+  {id:"7g",date:"2026-04-10",start:"15:00",end:"18:00",title:"Freizeit & Snacks",where:"HSG",hint:"Pingpong / Beerpong",cat:"other"},
+  {id:"7h",date:"2026-04-10",start:"18:00",end:"23:59",title:"Fondue Night 🫕",where:"Law and Eco House",hint:"Abschiedsabend! Rösti für Laktoseintolerante — danach optionaler Ausgang",cat:"food"},
+  {id:"8a",date:"2026-04-11",start:"08:00",end:"10:00",title:"Frühstück & Packen",where:"St. Gallen",hint:"Zimmer räumen, Check-out, Gipfeli",cat:"other"},
+  {id:"8b",date:"2026-04-11",start:"10:00",end:"12:00",title:"Transfer zum Bahnhof",where:"St. Gallen HB",hint:"In Abflug-Gruppen, je nach Flug",cat:"travel"},
+  {id:"8c",date:"2026-04-11",start:"12:00",end:"14:00",title:"Zugfahrt Heimreise",where:"SG → Zürich / Basel",hint:"Safe travels! 💛",cat:"travel"}
+];
+
+const DAYS=[
+  {date:"2026-04-04",short:"Sa 4",label:"St. Gallen",emoji:"🏛️",num:1},
+  {date:"2026-04-05",short:"So 5",label:"Zürich",emoji:"🍫",num:2},
+  {date:"2026-04-06",short:"Mo 6",label:"Appenzell",emoji:"🥾",num:3},
+  {date:"2026-04-07",short:"Di 7",label:"Luzern",emoji:"⛰️",num:4},
+  {date:"2026-04-08",short:"Mi 8",label:"Chill Day",emoji:"😴",num:5},
+  {date:"2026-04-09",short:"Do 9",label:"Bern",emoji:"🍪",num:6},
+  {date:"2026-04-10",short:"Fr 10",label:"HSG Campus",emoji:"🫕",num:7},
+  {date:"2026-04-11",short:"Sa 11",label:"Abreise",emoji:"✈️",num:8}
+];
+
+const CATS={
+  meet:{label:"Treffpunkt",color:"#d97706",bg:"#fef3c7",dot:"#f59e0b"},
+  travel:{label:"Transport",color:"#2563eb",bg:"#dbeafe",dot:"#3b82f6"},
+  food:{label:"Essen",color:"#dc2626",bg:"#fee2e2",dot:"#ef4444"},
+  activity:{label:"Aktivität",color:"#059669",bg:"#d1fae5",dot:"#10b981"},
+  other:{label:"Sonstiges",color:"#7c3aed",bg:"#ede9fe",dot:"#8b5cf6"}
+};
+
+function dur(s,e){
+  const[sh,sm]=s.split(":").map(Number),[eh,em]=e.split(":").map(Number);
+  let m=(eh*60+em)-(sh*60+sm);if(m<=0)return"";
+  if(m>=60){const h=Math.floor(m/60),r=m%60;return r?h+"h"+r+"m":h+"h";}
+  return m+"m";
+}
+
+let state = {
+  events: JSON.parse(localStorage.getItem("swisstrip_v3") || "null") || [...EVENTS],
+  selDate: "2026-04-04",
+  filter: null,
+  openCard: null,
+  modal: null // null | "new" | event object
+};
+
+function save() { localStorage.setItem("swisstrip_v3", JSON.stringify(state.events)); }
+
+function render() {
+  const app = document.getElementById("app");
+  const di = DAYS.find(d => d.date === state.selDate) || DAYS[0];
+  const dayEvs = state.events
+    .filter(e => e.date === state.selDate && (!state.filter || e.cat === state.filter))
+    .sort((a, b) => a.start.localeCompare(b.start));
+
+  let html = `
+    <div class="header">
+      <div class="header-top">
+        <div>
+          <div class="header-sub">🇨🇭 Swiss Trip 2026</div>
+          <div class="header-title-row">
+            <span class="header-emoji">${di.emoji}</span>
+            <div>
+              <div class="header-title">${di.label}</div>
+              <div class="header-meta">Tag ${di.num} · ${di.short}. April</div>
+            </div>
+          </div>
+        </div>
+        <div class="header-date-box">
+          <div class="header-date-num">${state.selDate.slice(8)}</div>
+          <div class="header-date-month">APR</div>
+        </div>
+      </div>
+      <div class="tabs">
+        ${DAYS.map(d => {
+          const cnt = state.events.filter(e => e.date === d.date).length;
+          return `<button class="tab ${d.date===state.selDate?'active':''}" onclick="selectDay('${d.date}')">
+            <span class="tab-emoji">${d.emoji}</span>
+            <span>${d.short}</span>
+            <span class="tab-count">${cnt}</span>
+          </button>`;
+        }).join("")}
+      </div>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn ${!state.filter?'active-all':''}" onclick="setFilter(null)">Alle</button>
+      ${Object.entries(CATS).map(([k,v]) => {
+        const on = state.filter === k;
+        return `<button class="filter-btn" style="
+          ${on ? `border-color:${v.color};background:${v.bg};color:${v.color}` : ''}
+        " onclick="setFilter('${k}')">${v.label}</button>`;
+      }).join("")}
+    </div>
+
+    <div class="events">
+      ${dayEvs.length === 0 ? `
+        <div class="empty">
+          <div class="empty-icon">🫥</div>
+          <div class="empty-text">${state.filter ? 'Keine Termine in dieser Kategorie' : 'Noch keine Termine'}</div>
+        </div>
+      ` : dayEvs.map((ev, i) => {
+        const c = CATS[ev.cat] || CATS.other;
+        const isOpen = state.openCard === ev.id;
+        return `<div style="animation:pop 0.3s ease ${i*0.03}s both">
+          <div class="card ${isOpen?'open':''}" style="${isOpen?`border-color:${c.dot}22`:''}" onclick="toggleCard('${ev.id}')">
+            <div class="card-inner">
+              <div class="card-time">
+                <div class="card-start">${ev.start}</div>
+                <div class="card-line"></div>
+                <div class="card-end">${ev.end!=="23:59"?ev.end:"late"}</div>
+              </div>
+              <div class="card-body">
+                <div class="card-title-row">
+                  <span class="card-dot" style="background:${c.dot};box-shadow:0 0 0 3px ${c.dot}20"></span>
+                  <span class="card-title">${ev.title}</span>
+                </div>
+                ${ev.where?`<div class="card-where">${ev.where}</div>`:''}
+                ${ev.hint?`<div class="card-hint">${ev.hint}</div>`:''}
+                <div class="card-tags">
+                  <span class="card-cat" style="color:${c.color};background:${c.bg}">${c.label}</span>
+                  ${dur(ev.start,ev.end)?`<span class="card-dur">${dur(ev.start,ev.end)}</span>`:''}
+                </div>
+              </div>
+            </div>
+            ${isOpen?`
+              <div class="card-actions">
+                <button class="btn-edit" onclick="event.stopPropagation();editEvent('${ev.id}')">✏️ Bearbeiten</button>
+                <button class="btn-del" onclick="event.stopPropagation();delEvent('${ev.id}')">🗑 Löschen</button>
+              </div>
+            `:''}
+          </div>
+        </div>`;
+      }).join("")}
+
+      ${dayEvs.length > 0 ? `<div class="summary">
+        ${Object.entries(CATS).map(([k,v]) => {
+          const cnt = dayEvs.filter(e => e.cat === k).length;
+          return cnt ? `<span class="summary-tag" style="color:${v.color};background:${v.bg}">${cnt}× ${v.label}</span>` : '';
+        }).join("")}
+      </div>` : ''}
+
+      <div style="text-align:center">
+        <button class="reset-btn" onclick="resetEvents()">↺ Originaltermine wiederherstellen</button>
+      </div>
+    </div>
+
+    <button class="fab" onclick="openNew()">+</button>
+  `;
+
+  if (state.modal) {
+    const isEdit = state.modal !== "new";
+    const ev = isEdit ? state.modal : {title:"",date:state.selDate,start:"12:00",end:"13:00",where:"",hint:"",cat:"activity"};
+    html += `
+      <div class="modal-bg" onclick="closeModal()">
+        <div class="modal" onclick="event.stopPropagation()">
+          <div class="modal-head">
+            <span class="modal-title">${isEdit?"Termin bearbeiten":"Neuer Termin"}</span>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+          </div>
+          <div class="modal-form">
+            <div>
+              <label class="modal-label">Titel</label>
+              <input class="modal-input" id="m-title" value="${ev.title}" placeholder="z.B. Stadtführung">
+            </div>
+            <div class="modal-row">
+              <div>
+                <label class="modal-label">Datum</label>
+                <select class="modal-input" id="m-date">
+                  ${DAYS.map(d => `<option value="${d.date}" ${d.date===ev.date?'selected':''}>${d.emoji} ${d.short} — ${d.label}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="modal-label">Kategorie</label>
+                <select class="modal-input" id="m-cat">
+                  ${Object.entries(CATS).map(([k,v]) => `<option value="${k}" ${k===ev.cat?'selected':''}>${v.label}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+            <div class="modal-row">
+              <div>
+                <label class="modal-label">Von</label>
+                <input class="modal-input" type="time" id="m-start" value="${ev.start}">
+              </div>
+              <div>
+                <label class="modal-label">Bis</label>
+                <input class="modal-input" type="time" id="m-end" value="${ev.end}">
+              </div>
+            </div>
+            <div>
+              <label class="modal-label">Ort</label>
+              <input class="modal-input" id="m-where" value="${ev.where||''}" placeholder="optional">
+            </div>
+            <div>
+              <label class="modal-label">Hinweis</label>
+              <input class="modal-input" id="m-hint" value="${ev.hint||''}" placeholder="optional">
+            </div>
+            <button class="modal-submit" onclick="saveModal('${isEdit?ev.id:''}')">${isEdit?"Speichern":"Hinzufügen"} →</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  app.innerHTML = html;
+}
+
+function selectDay(d) { state.selDate = d; state.filter = null; state.openCard = null; render(); }
+function setFilter(f) { state.filter = state.filter === f ? null : f; state.openCard = null; render(); }
+function toggleCard(id) { state.openCard = state.openCard === id ? null : id; render(); }
+function editEvent(id) { state.modal = state.events.find(e => e.id === id); render(); }
+function delEvent(id) { state.events = state.events.filter(e => e.id !== id); save(); state.openCard = null; render(); }
+function openNew() { state.modal = "new"; render(); }
+function closeModal() { state.modal = null; render(); }
+function resetEvents() { state.events = [...EVENTS]; save(); render(); }
+
+function saveModal(existingId) {
+  const title = document.getElementById("m-title").value.trim();
+  if (!title) return;
+  const ev = {
+    id: existingId || "n" + Date.now(),
+    title,
+    date: document.getElementById("m-date").value,
+    start: document.getElementById("m-start").value,
+    end: document.getElementById("m-end").value,
+    where: document.getElementById("m-where").value,
+    hint: document.getElementById("m-hint").value,
+    cat: document.getElementById("m-cat").value
+  };
+  if (existingId) {
+    const i = state.events.findIndex(e => e.id === existingId);
+    if (i >= 0) state.events[i] = ev;
+  } else {
+    state.events.push(ev);
+  }
+  save();
+  state.modal = null;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
